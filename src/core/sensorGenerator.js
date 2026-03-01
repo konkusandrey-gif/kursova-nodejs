@@ -1,4 +1,4 @@
-/*Generator Function*/
+/*Generator Function (Task 1)*/
 function* generateSensorData() {
     let id = 1;
     const types = ['temperature', 'humidity', 'pressure'];
@@ -20,6 +20,26 @@ function* generateSensorData() {
     }
 }
 
+/*Timeout Iterator Function */
+async function consumeWithTimeout(iterator, timeoutSeconds, processingTask) {
+    const startTime = Date.now();
+    const timeoutMs = timeoutSeconds * 1000;
+    
+    for (const item of iterator) {
+        const currentTime = Date.now();
+        if (currentTime - startTime >= timeoutMs) {
+            console.log(`[Timeout] Прошло ${timeoutSeconds} секунд. Остановка.`);
+            break;
+        }
+
+        processingTask(item);
+
+        // Искусственная задержка (2секунды)
+        await new Promise(resolve => setTimeout(resolve, 2000)); 
+    }
+}
+
 module.exports = {
-    generateSensorData
+    generateSensorData,
+    consumeWithTimeout
 };

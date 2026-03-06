@@ -1,6 +1,6 @@
 /*Generator Function (Task 1)*/
 function* generateSensorData() {
-    let id = 1;
+    let packetId = 1;
     const types = ['temperature', 'humidity', 'pressure'];
 
     while (true) {
@@ -12,7 +12,7 @@ function* generateSensorData() {
         if (type === 'pressure') value = (900 + Math.random() * 200).toFixed(0);
 
         yield {
-            id: id++,
+            packetId: packetId++,
             type: type,
             value: Number(value),
             timestamp: Date.now()

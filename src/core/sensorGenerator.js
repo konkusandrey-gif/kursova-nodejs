@@ -1,4 +1,4 @@
-/*Generator Function (Task 1)*/
+/*Generator Function (Lab1)*/
 function* generateSensorData() {
     let packetId = 1;
     const types = ['temperature', 'humidity', 'pressure'];

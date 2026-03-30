@@ -15,3 +15,33 @@ async function asyncFilter(array, predicate, signal) {
 module.exports = {
     asyncFilter
 };
+
+// 2. Версия на колбэках (Callback-based)
+function asyncFilterCb(array, predicate, callback) {
+    let completed = 0;
+    const results = new Array(array.length);
+    const errors = [];
+
+    if (array.length === 0) {
+        return callback(null, []);
+    }
+
+    array.forEach((item, index) => {
+        predicate(item, (err, isValid) => {
+            if (err) errors.push(err);
+            results[index] = isValid;
+            completed++;
+
+            if (completed === array.length) {
+                if (errors.length > 0) return callback(errors, null);
+                const filtered = array.filter((_, idx) => results[idx]);
+                callback(null, filtered);
+            }
+        });
+    });
+}
+
+module.exports = {
+    asyncFilter,
+    asyncFilterCb
+};

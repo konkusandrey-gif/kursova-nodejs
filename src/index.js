@@ -1,12 +1,12 @@
 const PriorityQueue = require('./core/priorityQueue');
 const { generateSensorData, consumeWithTimeout } = require('./core/sensorGenerator');
-const memoizeWithLRU = require('./utils/memoize'); // lab 3
+const memoizeWithLRU = require('./utils/memoize'); // Подключаем Lab 3
+const alertSystem = require('./core/alertSystem'); // Подключаем Lab 7
 
 const queue = new PriorityQueue();
 
-// Имитация очень сложной функции, которую нужно кэшировать
+// Функция расчета риска (Lab 3)
 function calculateRiskLevel(value) {
-    // Искусственно нагружаем процессор (имитация сложных вычислений)
     let temp = 0;
     for (let i = 0; i < 10000000; i++) {
         temp += Math.random();
@@ -17,7 +17,6 @@ function calculateRiskLevel(value) {
     return "SAFE";
 }
 
-// Оборачиваем функцию в наш кэш (лимит кэша:50 элементов)
 const memoizedRiskCalculation = memoizeWithLRU(calculateRiskLevel, 50);
 
 async function main() {
@@ -41,10 +40,14 @@ async function main() {
                 const task = queue.dequeue('highest');
                 const taskMarker = task.priority === 10 ? '[CRITICAL]' : '[NORMAL]  ';
                 
-                //Lab3: Вычисляем риск с использованием кэша
                 const risk = memoizedRiskCalculation(task.item.value);
                 
                 console.log(`[Выполнено] Пакет ID: ${task.item.packetId.toString().padStart(3)} | Статус: ${taskMarker} | Оценка риска: ${risk}`);
+
+                // Lab 7: Если риск высокий, генерируем событие через AlertSystem
+                if (risk === "HIGH_DANGER") {
+                    alertSystem.triggerAlarm(task.item);
+                }
             }
             console.log('--------------------------------------\n');
         }

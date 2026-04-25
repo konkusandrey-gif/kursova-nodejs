@@ -1,7 +1,9 @@
 const PriorityQueue = require('./core/priorityQueue');
 const { generateSensorData, consumeWithTimeout } = require('./core/sensorGenerator');
-const memoizeWithLRU = require('./utils/memoize'); // Подключаем Lab 3
-const alertSystem = require('./core/alertSystem'); // Подключаем Lab 7
+const memoizeWithLRU = require('./utils/memoize');// Подключаем Lab 3
+const alertSystem = require('./core/alertSystem');// Подключаем Lab 7
+// Подключаем Lab 6
+const { LargeDatasetStream, processLargeDataStream } = require('./core/dataStreamer'); 
 
 const queue = new PriorityQueue();
 
@@ -22,6 +24,14 @@ const memoizedRiskCalculation = memoizeWithLRU(calculateRiskLevel, 50);
 async function main() {
     console.log("[INFO] Запуск IoT Backend Engine...");
     
+    // --- LAB 6 : Обработка огромного массива без переполнения памяти ---
+    console.log("\n[SYSTEM] Шаг 1: Загрузка исторического архива логов...");
+    // Имитируем чтение файла на 1 миллион записей
+    const historyStream = new LargeDatasetStream(1000000); 
+    await processLargeDataStream(historyStream);
+    console.log("[SYSTEM] Шаг 1 завершен. Переход к обработке данных в реальном времени.\n");
+    // ------------------------------------------------------------------------------
+
     const sensorStream = generateSensorData();
 
     const processData = (data) => {
@@ -44,7 +54,6 @@ async function main() {
                 
                 console.log(`[Выполнено] Пакет ID: ${task.item.packetId.toString().padStart(3)} | Статус: ${taskMarker} | Оценка риска: ${risk}`);
 
-                // Lab 7: Если риск высокий, генерируем событие через AlertSystem
                 if (risk === "HIGH_DANGER") {
                     alertSystem.triggerAlarm(task.item);
                 }

@@ -1,5 +1,10 @@
-/*Lab7: Reactive Communication with EventEmitters*/
+/*Lab 7 & 8: Reactive Communication + Auth Proxy Integration*/
 const EventEmitter = require('events');
+const { TargetAPI, AuthProxy } = require('../api/authProxy'); // Импортируем прокси
+
+// Создаем инстансы для имитации сетевого запроса
+const targetApi = new TargetAPI();
+const proxy = new AuthProxy(targetApi);
 
 class AlertSystem extends EventEmitter {
     constructor() {
@@ -7,31 +12,29 @@ class AlertSystem extends EventEmitter {
         this.setupListeners();
     }
 
-    // Настраиваем проверку событий
     setupListeners() {
-        // Слушатель для критических ситуаций
-        this.on('CRITICAL_ALARM', (data) => {
-            console.log(`\n[ALERT SYSTEM]  ВНИМАНИЕ! КРИТИЧЕСКИЙ ПОКАЗАТЕЛЬ! `);
+        this.on('CRITICAL_ALARM', async (data) => {
+            console.log(`[ALERT SYSTEM] ВНИМАНИЕ! КРИТИЧЕСКИЙ ПОКАЗАТЕЛЬ!`);
             console.log(`[ALERT SYSTEM] Датчик: ${data.type} | Значение: ${data.value}`);
-            console.log(`[ALERT SYSTEM] Инициирован протокол аварийной остановки оборудования...\n`);
+            
+            // Lab 8 : Отправляем данные во внешнюю систему через защищенный прокси
+            await proxy.makeRequest('/cloud-api/v1/alerts', {
+                sensor: data.type,
+                val: data.value,
+                ts: Date.now()
+            });
+            
+            console.log(`[ALERT SYSTEM] Протокол аварийной остановки инициирован.\n`);
         });
 
-        // Слушатель для обычных системных уведомлений
         this.on('SYSTEM_INFO', (message) => {
             console.log(`[SYSTEM] Инфо: ${message}`);
         });
     }
 
-    // Метод для удобной отправки тревоги извне
     triggerAlarm(sensorData) {
         this.emit('CRITICAL_ALARM', sensorData);
     }
-
-    logInfo(message) {
-        this.emit('SYSTEM_INFO', message);
-    }
 }
 
-// Экспортируем единственный экземпляр (Паттерн Singleton), 
-// чтобы вся программа использовала одну и ту же систему оповещений.
 module.exports = new AlertSystem();

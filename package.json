@@ -1,12 +1,20 @@
 {
-  "name": "kursova",
+  "name": "iot-sensor-engine-kursova",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "High-performance IoT backend engine for processing telemetry data with priority queues, streams, and reactive alerts.",
+  "main": "src/index.js",
   "scripts": {
+    "start": "node src/index.js",
     "test": "echo \"Error: no test specified\" && exit 1"
   },
-  "keywords": [],
+  "keywords": [
+    "iot",
+    "nodejs",
+    "streams",
+    "priority-queue",
+    "event-emitter",
+    "memoization"
+  ],
   "author": "Andrii Konkus",
   "license": "ISC"
 }

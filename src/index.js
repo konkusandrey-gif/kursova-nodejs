@@ -71,6 +71,8 @@ async function main() {
 
     console.log("[INFO] Чтение данных с датчиков (тайм-аут 20 секунд)...");
     await consumeWithTimeout(sensorStream, 20, processData);
+
+    await alertSystem.sendSummaryReport();
     
     console.log("[INFO] Работа системы временно остановлена.");
 }

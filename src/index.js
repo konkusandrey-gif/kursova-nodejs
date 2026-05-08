@@ -1,16 +1,18 @@
+require('dotenv').config();
 const PriorityQueue = require('./core/priorityQueue');
 const { generateSensorData, consumeWithTimeout } = require('./core/sensorGenerator');
-const memoizeWithLRU = require('./utils/memoize');// Подключаем Lab 3
-const alertSystem = require('./core/alertSystem');// Подключаем Lab 7
+const memoizeWithLRU = require('./utils/memoize'); // Подключаем Lab 3
+const alertSystem = require('./core/alertSystem'); // Подключаем Lab 7
 // Подключаем Lab 6
-const { LargeDatasetStream, processLargeDataStream } = require('./core/dataStreamer'); 
+const { LargeDatasetStream, processLargeDataStream } = require('./core/dataStreamer');
+const withLogging = require('./utils/logger'); // Подключаем Lab 9
 
 const queue = new PriorityQueue();
 
 // Функция расчета риска (Lab 3)
 function calculateRiskLevel(value) {
     let temp = 0;
-    for (let i = 0; i < 10000000; i++) {
+    for (let i = 0; i < 1000000; i++) {
         temp += Math.random();
     }
     
@@ -19,7 +21,11 @@ function calculateRiskLevel(value) {
     return "SAFE";
 }
 
-const memoizedRiskCalculation = memoizeWithLRU(calculateRiskLevel, 50);
+// LAB 9: Декорируем функцию (добавляем автоматическое логирование и замер времени) ---
+const loggedRiskCalculation = withLogging('INFO')(calculateRiskLevel);
+
+//LAB 3: Оборачиваем уже декорированную функцию в кэш ---
+const memoizedRiskCalculation = memoizeWithLRU(loggedRiskCalculation, 50);
 
 async function main() {
     console.log("[INFO] Запуск IoT Backend Engine...");
@@ -50,6 +56,7 @@ async function main() {
                 const task = queue.dequeue('highest');
                 const taskMarker = task.priority === 10 ? '[CRITICAL]' : '[NORMAL]  ';
                 
+                // Вызываем функцию. Теперь она будет сама логировать свои аргументы и время выполнения!
                 const risk = memoizedRiskCalculation(task.item.value);
                 
                 console.log(`[Выполнено] Пакет ID: ${task.item.packetId.toString().padStart(3)} | Статус: ${taskMarker} | Оценка риска: ${risk}`);

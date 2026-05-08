@@ -16,5 +16,8 @@
     "memoization"
   ],
   "author": "Andrii Konkus",
-  "license": "ISC"
+  "license": "ISC",
+  "dependencies": {
+    "dotenv": "^17.4.2"
+  }
 }
